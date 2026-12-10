@@ -11,18 +11,18 @@ import {
   createKeepsake,
   deleteKeepsakeById,
   duplicateKeepsakeById,
-  loadKeepsakes,
-  loadSession,
   resetSeedKeepsakes,
+  useKeepsakesList,
+  useLocalSession,
 } from "@/lib/store";
-import { FREE_LIMITS, type Keepsake, type LocalSession, type TemplateKey } from "@/lib/types";
+import { FREE_LIMITS, type TemplateKey } from "@/lib/types";
 
 type StatusFilter = "all" | "published" | "draft";
 
 export default function DashboardPage() {
   const router = useRouter();
-  const [keepsakes, setKeepsakes] = useState<Keepsake[] | null>(null);
-  const [session, setSession] = useState<LocalSession | null>(null);
+  const keepsakes = useKeepsakesList();
+  const session = useLocalSession();
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<StatusFilter>("all");
   const [banner, setBanner] = useState<{ kind: "error" | "info"; text: string } | null>(null);
@@ -31,11 +31,6 @@ export default function DashboardPage() {
   const [newTitle, setNewTitle] = useState("");
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const createInputRef = useRef<HTMLInputElement | null>(null);
-
-  useEffect(() => {
-    setKeepsakes(loadKeepsakes());
-    setSession(loadSession());
-  }, []);
 
   useEffect(() => {
     if (!createOpen) return;
@@ -66,20 +61,17 @@ export default function DashboardPage() {
       setBanner({ kind: "error", text: result.error });
       return;
     }
-    setKeepsakes(loadKeepsakes());
     setBanner({ kind: "info", text: "Salinan keepsake berhasil dibuat." });
   };
 
   const handleDelete = (id: string) => {
-    const next = deleteKeepsakeById(id);
-    setKeepsakes(next);
+    deleteKeepsakeById(id);
     setConfirmDeleteId(null);
     setBanner({ kind: "info", text: "Keepsake dihapus dari meja kerjamu." });
   };
 
   const handleRestoreSeeds = () => {
-    const restored = resetSeedKeepsakes();
-    setKeepsakes(restored);
+    resetSeedKeepsakes();
     setBanner({ kind: "info", text: "Tiga contoh keepsake bawaan berhasil dipulihkan." });
   };
 

@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { playPaperFlipSfx } from "@/lib/audio";
-import { getKeepsakeBySlug, incrementKeepsakeView } from "@/lib/store";
-import type { EnvelopeContent, Keepsake } from "@/lib/types";
+import { incrementKeepsakeView, useKeepsakesList } from "@/lib/store";
+import type { EnvelopeContent } from "@/lib/types";
 import { CanvasStage, LetterModal } from "./CanvasStage";
 import { LockIcon, SoundIcon } from "./CraftGraphics";
 import { ParallaxSilhouettes } from "./ParallaxSilhouettes";
@@ -12,8 +12,12 @@ import { ParallaxSilhouettes } from "./ParallaxSilhouettes";
 const MAX_PIN_ATTEMPTS = 5;
 
 export function ViewerClient({ slug }: { slug: string }) {
-  const [keepsake, setKeepsake] = useState<Keepsake | null | undefined>(undefined);
-  const [unlocked, setUnlocked] = useState(false);
+  const keepsakes = useKeepsakesList();
+  const keepsake =
+    keepsakes === null
+      ? undefined
+      : (keepsakes.find((item) => item.slug === slug) ?? null);
+  const [manualUnlocked, setManualUnlocked] = useState(false);
   const [pinInput, setPinInput] = useState("");
   const [attempts, setAttempts] = useState(0);
   const [pinError, setPinError] = useState<string | null>(null);
@@ -24,17 +28,15 @@ export function ViewerClient({ slug }: { slug: string }) {
   const touchStartX = useRef<number | null>(null);
   const countedRef = useRef(false);
 
+  const pinCode = keepsake?.pinCode ?? null;
+  const unlocked = !pinCode || manualUnlocked;
+
   useEffect(() => {
-    const found = getKeepsakeBySlug(slug);
-    setKeepsake(found ?? null);
-    if (found) {
-      setUnlocked(!found.pinCode);
-      if (!countedRef.current) {
-        countedRef.current = true;
-        incrementKeepsakeView(slug);
-      }
+    if (keepsake && !countedRef.current) {
+      countedRef.current = true;
+      incrementKeepsakeView(slug);
     }
-  }, [slug]);
+  }, [keepsake, slug]);
 
   const totalPages = keepsake?.pages.length ?? 0;
 
@@ -52,14 +54,16 @@ export function ViewerClient({ slug }: { slug: string }) {
 
   const verifyPin = useCallback(
     (candidate: string) => {
-      if (!keepsake?.pinCode) return;
+      if (!pinCode) return;
       if (attempts >= MAX_PIN_ATTEMPTS) {
-        setPinError("Terlalu banyak percobaan gagal (maks. 5 kali). Muat ulang halaman untuk mencoba lagi.");
+        setPinError(
+          "Terlalu banyak percobaan gagal (maks. 5 kali). Muat ulang halaman untuk mencoba lagi.",
+        );
         return;
       }
-      if (candidate === keepsake.pinCode) {
+      if (candidate === pinCode) {
         playPaperFlipSfx(sfxEnabled);
-        setUnlocked(true);
+        setManualUnlocked(true);
         setPinError(null);
       } else {
         const nextAttempts = attempts + 1;
@@ -72,13 +76,13 @@ export function ViewerClient({ slug }: { slug: string }) {
         );
       }
     },
-    [attempts, keepsake?.pinCode, sfxEnabled],
+    [attempts, pinCode, sfxEnabled],
   );
 
   const appendDigit = useCallback(
     (digit: string) => {
-      if (!keepsake?.pinCode || attempts >= MAX_PIN_ATTEMPTS) return;
-      const targetLen = keepsake.pinCode.length;
+      if (!pinCode || attempts >= MAX_PIN_ATTEMPTS) return;
+      const targetLen = pinCode.length;
       setPinError(null);
       setPinInput((prev) => {
         if (prev.length >= targetLen) return prev;
@@ -89,7 +93,7 @@ export function ViewerClient({ slug }: { slug: string }) {
         return next;
       });
     },
-    [attempts, keepsake?.pinCode, verifyPin],
+    [attempts, pinCode, verifyPin],
   );
 
   const popDigit = useCallback(() => {

@@ -19,7 +19,7 @@ import {
   STICKER_CATALOG,
   WASHI_CATALOG,
 } from "@/lib/seed";
-import { getKeepsakeById, upsertKeepsake } from "@/lib/store";
+import { upsertKeepsake, useKeepsakesList } from "@/lib/store";
 import {
   FREE_LIMITS,
   type BackgroundId,
@@ -58,7 +58,13 @@ function uid(prefix: string): string {
 }
 
 export function EditorWorkspace({ keepsakeId }: { keepsakeId: string }) {
-  const [keepsake, setKeepsake] = useState<Keepsake | null | undefined>(undefined);
+  const keepsakes = useKeepsakesList();
+  const storedKeepsake =
+    keepsakes === null
+      ? undefined
+      : (keepsakes.find((item) => item.id === keepsakeId) ?? null);
+  const [draftOverride, setDraftOverride] = useState<Keepsake | null>(null);
+  const keepsake = draftOverride ?? storedKeepsake;
   const [pageIdx, setPageIdx] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<ToolTab>("kertas");
@@ -96,16 +102,6 @@ export function EditorWorkspace({ keepsakeId }: { keepsakeId: string }) {
   const liveSnapshotRef = useRef<Keepsake | null>(null);
 
   useEffect(() => {
-    const found = getKeepsakeById(keepsakeId);
-    setKeepsake(found ?? null);
-    if (found) {
-      setPubSlug(found.slug);
-      setPubPinEnabled(Boolean(found.pinCode));
-      setPubPin(found.pinCode ?? "");
-    }
-  }, [keepsakeId]);
-
-  useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         setCollabOpen(false);
@@ -121,6 +117,7 @@ export function EditorWorkspace({ keepsakeId }: { keepsakeId: string }) {
   const persist = (next: Keepsake) => {
     setSaveLabel("Menyimpan...");
     const res = upsertKeepsake(next);
+    setDraftOverride(null);
     if (!res.ok) {
       setSaveLabel("Gagal menyimpan");
       setNotice({ kind: "error", text: res.error || "Gagal menyimpan perubahan." });
@@ -134,7 +131,6 @@ export function EditorWorkspace({ keepsakeId }: { keepsakeId: string }) {
       setPast((prev) => [...prev.slice(-39), keepsake]);
       setFuture([]);
     }
-    setKeepsake(next);
     persist(next);
   };
 
@@ -143,7 +139,6 @@ export function EditorWorkspace({ keepsakeId }: { keepsakeId: string }) {
     const previous = past[past.length - 1];
     setPast((prev) => prev.slice(0, -1));
     setFuture((prev) => [keepsake, ...prev.slice(0, 39)]);
-    setKeepsake(previous);
     persist(previous);
   };
 
@@ -152,7 +147,6 @@ export function EditorWorkspace({ keepsakeId }: { keepsakeId: string }) {
     const next = future[0];
     setFuture((prev) => prev.slice(1));
     setPast((prev) => [...prev.slice(-39), keepsake]);
-    setKeepsake(next);
     persist(next);
   };
 
@@ -212,13 +206,12 @@ export function EditorWorkspace({ keepsakeId }: { keepsakeId: string }) {
         setPast((prev) => [...prev.slice(-39), keepsake]);
         setFuture([]);
       }
-      setKeepsake(next);
       persist(next);
     } else {
       if (!liveSnapshotRef.current) {
         liveSnapshotRef.current = keepsake;
       }
-      setKeepsake(next);
+      setDraftOverride(next);
     }
   };
 

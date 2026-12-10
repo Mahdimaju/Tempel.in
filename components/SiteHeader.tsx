@@ -2,8 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { clearSession, loadSession } from "@/lib/store";
-import type { LocalSession } from "@/lib/types";
+import { clearSession, useLocalSession } from "@/lib/store";
 
 interface SiteHeaderProps {
   currentPath?: "/" | "/dashboard" | "/login";
@@ -11,11 +10,7 @@ interface SiteHeaderProps {
 
 export function SiteHeader({ currentPath = "/" }: SiteHeaderProps) {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [session, setSession] = useState<LocalSession | null>(null);
-
-  useEffect(() => {
-    setSession(loadSession());
-  }, []);
+  const session = useLocalSession();
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -28,7 +23,6 @@ export function SiteHeader({ currentPath = "/" }: SiteHeaderProps) {
 
   const handleSignOut = () => {
     clearSession();
-    setSession(null);
     setMenuOpen(false);
   };
 

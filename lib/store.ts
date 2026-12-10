@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from "react";
 import {
   buildContributorElements,
   checkCreateKeepsakeQuota,
@@ -25,8 +26,33 @@ export {
 
 const KEEPSAKES_KEY = "tempelin.v1.keepsakes";
 const SESSION_KEY = "tempelin.v1.session";
+const STORE_EVENT = "tempelin-store-change";
 
 // shortcut: client-side localStorage persistence, upgrade to Prisma + Supabase API routes when DB env vars are configured.
+
+let cachedKeepsakesRaw: string | null | undefined = undefined;
+let cachedKeepsakesVal: Keepsake[] = [];
+let cachedSessionRaw: string | null | undefined = undefined;
+let cachedSessionVal: LocalSession | null = null;
+
+function notifyStoreChange(): void {
+  cachedKeepsakesRaw = undefined;
+  cachedSessionRaw = undefined;
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(STORE_EVENT));
+  }
+}
+
+function subscribeStore(callback: () => void): () => void {
+  if (typeof window === "undefined") return () => {};
+  const handler = () => callback();
+  window.addEventListener(STORE_EVENT, handler);
+  window.addEventListener("storage", handler);
+  return () => {
+    window.removeEventListener(STORE_EVENT, handler);
+    window.removeEventListener("storage", handler);
+  };
+}
 
 export function loadKeepsakes(): Keepsake[] {
   if (typeof window === "undefined") {
@@ -36,16 +62,27 @@ export function loadKeepsakes(): Keepsake[] {
     const raw = window.localStorage.getItem(KEEPSAKES_KEY);
     if (!raw) {
       const seeded = getSeedKeepsakes();
-      window.localStorage.setItem(KEEPSAKES_KEY, JSON.stringify(seeded));
+      const serialized = JSON.stringify(seeded);
+      window.localStorage.setItem(KEEPSAKES_KEY, serialized);
+      cachedKeepsakesRaw = serialized;
+      cachedKeepsakesVal = seeded;
       return seeded;
+    }
+    if (raw === cachedKeepsakesRaw) {
+      return cachedKeepsakesVal;
     }
     const parsed = JSON.parse(raw);
     if (!Array.isArray(parsed)) {
       const seeded = getSeedKeepsakes();
-      window.localStorage.setItem(KEEPSAKES_KEY, JSON.stringify(seeded));
+      const serialized = JSON.stringify(seeded);
+      window.localStorage.setItem(KEEPSAKES_KEY, serialized);
+      cachedKeepsakesRaw = serialized;
+      cachedKeepsakesVal = seeded;
       return seeded;
     }
-    return parsed as Keepsake[];
+    cachedKeepsakesRaw = raw;
+    cachedKeepsakesVal = parsed as Keepsake[];
+    return cachedKeepsakesVal;
   } catch {
     return getSeedKeepsakes();
   }
@@ -54,7 +91,11 @@ export function loadKeepsakes(): Keepsake[] {
 export function saveKeepsakes(list: Keepsake[]): { ok: boolean; error?: string } {
   if (typeof window === "undefined") return { ok: true };
   try {
-    window.localStorage.setItem(KEEPSAKES_KEY, JSON.stringify(list));
+    const serialized = JSON.stringify(list);
+    window.localStorage.setItem(KEEPSAKES_KEY, serialized);
+    cachedKeepsakesRaw = serialized;
+    cachedKeepsakesVal = list;
+    notifyStoreChange();
     return { ok: true };
   } catch {
     return {
@@ -63,6 +104,22 @@ export function saveKeepsakes(list: Keepsake[]): { ok: boolean; error?: string }
         "Penyimpanan browser penuh. Hapus media audio atau foto yang tidak terpakai lalu coba simpan lagi.",
     };
   }
+}
+
+export function useKeepsakesList(): Keepsake[] | null {
+  return useSyncExternalStore(
+    subscribeStore,
+    () => loadKeepsakes(),
+    () => null,
+  );
+}
+
+export function useLocalSession(): LocalSession | null {
+  return useSyncExternalStore(
+    subscribeStore,
+    () => loadSession(),
+    () => null,
+  );
 }
 
 export function getKeepsakeById(id: string): Keepsake | undefined {
@@ -270,8 +327,18 @@ export function loadSession(): LocalSession | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = window.localStorage.getItem(SESSION_KEY);
-    if (!raw) return null;
-    return JSON.parse(raw) as LocalSession;
+    if (raw === cachedSessionRaw) {
+      return cachedSessionVal;
+    }
+    if (!raw) {
+      cachedSessionRaw = null;
+      cachedSessionVal = null;
+      return null;
+    }
+    const parsed = JSON.parse(raw) as LocalSession;
+    cachedSessionRaw = raw;
+    cachedSessionVal = parsed;
+    return parsed;
   } catch {
     return null;
   }
@@ -279,10 +346,17 @@ export function loadSession(): LocalSession | null {
 
 export function saveSession(session: LocalSession): void {
   if (typeof window === "undefined") return;
-  window.localStorage.setItem(SESSION_KEY, JSON.stringify(session));
+  const serialized = JSON.stringify(session);
+  window.localStorage.setItem(SESSION_KEY, serialized);
+  cachedSessionRaw = serialized;
+  cachedSessionVal = session;
+  notifyStoreChange();
 }
 
 export function clearSession(): void {
   if (typeof window === "undefined") return;
   window.localStorage.removeItem(SESSION_KEY);
+  cachedSessionRaw = null;
+  cachedSessionVal = null;
+  notifyStoreChange();
 }

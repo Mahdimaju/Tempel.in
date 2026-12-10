@@ -1,17 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { compressImageToDataUrl, playStickerPopSfx } from "@/lib/audio";
 import { SAMPLE_PHOTOS, STICKER_CATALOG } from "@/lib/seed";
-import { getKeepsakeByInviteToken, submitContributorEntry } from "@/lib/store";
-import type { Keepsake } from "@/lib/types";
+import { submitContributorEntry, useKeepsakesList } from "@/lib/store";
 import { StickerSvg } from "./CraftGraphics";
 import { ParallaxSilhouettes } from "./ParallaxSilhouettes";
 import { VoiceRecorderControl } from "./VoiceRecorderControl";
 
 export function ContributorForm({ token }: { token: string }) {
-  const [keepsake, setKeepsake] = useState<Keepsake | null | undefined>(undefined);
+  const keepsakes = useKeepsakesList();
+  const keepsake =
+    keepsakes === null
+      ? undefined
+      : (keepsakes.find((item) => item.invite.token === token) ?? null);
   const [name, setName] = useState("");
   const [imageUrl, setImageUrl] = useState<string>(SAMPLE_PHOTOS[1].url);
   const [message, setMessage] = useState("");
@@ -23,11 +26,6 @@ export function ContributorForm({ token }: { token: string }) {
     slug: string;
     id: string;
   } | null>(null);
-
-  useEffect(() => {
-    const found = getKeepsakeByInviteToken(token);
-    setKeepsake(found ?? null);
-  }, [token]);
 
   const handlePhotoUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
