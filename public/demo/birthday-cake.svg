@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480" role="img" aria-label="Ilustrasi kue ulang tahun hangat dengan lilin kertas">
+  <rect width="480" height="480" fill="#F4E7D7"/>
+  <path d="M0 342 L480 342 L480 480 L0 480 Z" fill="#E3D0B8"/>
+  <ellipse cx="240" cy="368" rx="148" ry="22" fill="#2C2621" opacity="0.1"/>
+  <ellipse cx="240" cy="362" rx="144" ry="18" fill="#FDFBF7" stroke="#DFD6C7" stroke-width="2"/>
+  <rect x="128" y="256" width="224" height="102" rx="12" fill="#D9A05B"/>
+  <rect x="128" y="294" width="224" height="18" fill="#FDFBF7" opacity="0.85"/>
+  <path d="M128 268 Q154 288 180 266 Q208 292 240 266 Q272 292 300 266 Q326 288 352 268 L352 252 Q352 240 340 240 L140 240 Q128 240 128 252 Z" fill="#FDFBF7"/>
+  <circle cx="176" cy="242" r="11" fill="#C86446"/>
+  <circle cx="240" cy="238" r="12" fill="#C97B84"/>
+  <circle cx="304" cy="242" r="11" fill="#C86446"/>
+  <rect x="196" y="176" width="14" height="64" rx="4" fill="#6B8E78"/>
+  <rect x="233" y="164" width="14" height="76" rx="4" fill="#C86446"/>
+  <rect x="270" y="176" width="14" height="64" rx="4" fill="#6B8E78"/>
+  <path d="M203 170 Q194 152 203 138 Q212 152 203 170 Z" fill="#D9A05B"/>
+  <path d="M240 158 Q230 138 240 122 Q250 138 240 158 Z" fill="#D9A05B"/>
+  <path d="M277 170 Q268 152 277 138 Q286 152 277 170 Z" fill="#D9A05B"/>
+  <path d="M40 86 Q140 126 240 100 Q340 74 440 108" fill="none" stroke="#6E6259" stroke-width="2" stroke-dasharray="5 5"/>
+  <polygon points="104,104 128,110 112,130" fill="#C86446" opacity="0.85"/>
+  <polygon points="186,104 210,100 198,124" fill="#6B8E78" opacity="0.85"/>
+  <polygon points="274,90 298,86 288,112" fill="#D9A05B" opacity="0.9"/>
+  <polygon points="356,94 380,98 364,120" fill="#C97B84" opacity="0.85"/>
+</svg>

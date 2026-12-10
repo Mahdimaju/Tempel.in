@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480" role="img" aria-label="Ilustrasi cangkir kopi dan buku catatan di atas meja kayu">
+  <rect width="480" height="480" fill="#E6D5BF"/>
+  <rect x="0" y="0" width="480" height="480" fill="#D6B892" opacity="0.35"/>
+  <g transform="rotate(-7 205 260)">
+    <rect x="64" y="102" width="218" height="288" rx="6" fill="#FAF5EB" stroke="#DFD6C7" stroke-width="2"/>
+    <line x1="100" y1="102" x2="100" y2="390" stroke="#E4B4B4" stroke-width="2"/>
+    <g stroke="#D9CFC1" stroke-width="1.5">
+      <line x1="76" y1="146" x2="270" y2="146"/>
+      <line x1="76" y1="176" x2="270" y2="176"/>
+      <line x1="76" y1="206" x2="270" y2="206"/>
+      <line x1="76" y1="236" x2="270" y2="236"/>
+      <line x1="76" y1="266" x2="270" y2="266"/>
+      <line x1="76" y1="296" x2="270" y2="296"/>
+      <line x1="76" y1="326" x2="270" y2="326"/>
+    </g>
+    <path d="M114 166 Q142 158 172 167 T232 164" fill="none" stroke="#6E6259" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M114 196 Q152 190 188 198 T244 194" fill="none" stroke="#6E6259" stroke-width="2.5" stroke-linecap="round"/>
+    <path d="M114 226 Q148 220 198 227" fill="none" stroke="#6E6259" stroke-width="2.5" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(274 222)">
+    <ellipse cx="64" cy="76" rx="76" ry="74" fill="#2C2621" opacity="0.12"/>
+    <circle cx="60" cy="68" r="68" fill="#FDFBF7" stroke="#DFD6C7" stroke-width="3"/>
+    <path d="M114 52 C142 52 142 88 114 88" fill="none" stroke="#FDFBF7" stroke-width="12" stroke-linecap="round"/>
+    <circle cx="60" cy="68" r="50" fill="#5D3E2D"/>
+    <circle cx="52" cy="58" r="18" fill="#7B5642" opacity="0.5"/>
+    <path d="M40 72 Q58 84 82 68" fill="none" stroke="#EAE2D6" stroke-width="2.5" opacity="0.45" stroke-linecap="round"/>
+  </g>
+  <g transform="translate(302 96) rotate(24)" stroke="#6B8E78" stroke-width="3" fill="#6B8E78">
+    <path d="M0 96 Q24 48 56 0" fill="none" stroke-linecap="round"/>
+    <ellipse cx="20" cy="52" rx="14" ry="7" transform="rotate(-35 20 52)" opacity="0.85"/>
+    <ellipse cx="38" cy="30" rx="12" ry="6" transform="rotate(28 38 30)" opacity="0.85"/>
+    <ellipse cx="48" cy="12" rx="10" ry="5" transform="rotate(-18 48 12)" opacity="0.85"/>
+  </g>
+</svg>

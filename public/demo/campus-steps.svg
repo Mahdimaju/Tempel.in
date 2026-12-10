@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 480" width="480" height="480" role="img" aria-label="Ilustrasi selasar kampus sore hari dengan buku dan kamera">
+  <rect width="480" height="480" fill="#EFE4D4"/>
+  <path d="M0 0 L480 0 L480 300 L0 300 Z" fill="#E3C5A3"/>
+  <circle cx="122" cy="118" r="46" fill="#F9E9CD"/>
+  <path d="M42 300 L42 158 Q42 114 86 114 L158 114 Q202 114 202 158 L202 300 Z" fill="#C89E78"/>
+  <path d="M68 300 L68 176 Q68 144 100 144 L144 144 Q176 144 176 176 L176 300 Z" fill="#F4E7D7"/>
+  <path d="M226 300 L226 158 Q226 114 270 114 L342 114 Q386 114 386 158 L386 300 Z" fill="#BA8E68"/>
+  <path d="M252 300 L252 176 Q252 144 284 144 L328 144 Q360 144 360 176 L360 300 Z" fill="#EFE4D4"/>
+  <rect x="0" y="300" width="480" height="180" fill="#D5BC9B"/>
+  <rect x="0" y="300" width="480" height="18" fill="#C2A37E"/>
+  <g transform="translate(88 332)">
+    <rect x="0" y="34" width="144" height="24" rx="4" fill="#6B8E78"/>
+    <rect x="12" y="14" width="128" height="22" rx="4" fill="#C86446"/>
+    <rect x="24" y="0" width="106" height="16" rx="3" fill="#FDFBF7" stroke="#DFD6C7" stroke-width="2"/>
+  </g>
+  <g transform="translate(278 326)">
+    <rect x="0" y="16" width="112" height="70" rx="10" fill="#2C2621"/>
+    <rect x="22" y="4" width="38" height="14" rx="4" fill="#2C2621"/>
+    <circle cx="58" cy="51" r="22" fill="#FDFBF7"/>
+    <circle cx="58" cy="51" r="14" fill="#6E6259"/>
+    <circle cx="53" cy="46" r="4" fill="#FDFBF7" opacity="0.7"/>
+    <rect x="88" y="26" width="14" height="8" rx="2" fill="#D9A05B"/>
+  </g>
+</svg>
